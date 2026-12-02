@@ -41,7 +41,6 @@ Open [http://localhost:3000](http://localhost:3000).
 - [Next.js](https://nextjs.org/) (Pages Router)
 - [React](https://react.dev/)
 - [TypeScript](https://www.typescriptlang.org/)
-- [MobX](https://mobx.js.org/) with `mobx-react-lite`
 - [Tailwind CSS](https://tailwindcss.com/)
 
 ## Project structure

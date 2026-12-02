@@ -1,9 +1,14 @@
-import { observer } from 'mobx-react-lite'
 import { PuzzleStore } from '../stores/PuzzleStore'
 
 const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']
 
-export default observer(function Qwerty({ store }: { store: PuzzleStore }) {
+export default function Qwerty({
+  store,
+  onKey,
+}: {
+  store: PuzzleStore
+  onKey: (e: { key: string }) => void
+}) {
   const keyClass = (digit: string) => {
     const score = store.digitScores[digit]
     if (score === 'correct') return 'border-emerald-500 bg-emerald-500 text-slate-950'
@@ -24,7 +29,7 @@ export default observer(function Qwerty({ store }: { store: PuzzleStore }) {
           disabled={over}
           className={`${button} ${keyClass(digit)}`}
           onMouseDown={(e) => e.preventDefault()}
-          onClick={() => store.handleKeyDown({ key: digit })}
+          onClick={() => onKey({ key: digit })}
         >
           {digit}
         </button>
@@ -35,7 +40,7 @@ export default observer(function Qwerty({ store }: { store: PuzzleStore }) {
         aria-label="Delete last digit"
         className={`${button} col-span-2 border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700`}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => store.handleKeyDown({ key: 'Backspace' })}
+        onClick={() => onKey({ key: 'Backspace' })}
       >
         Delete
       </button>
@@ -44,10 +49,10 @@ export default observer(function Qwerty({ store }: { store: PuzzleStore }) {
         disabled={over}
         className={`${button} col-span-3 border-sky-500 bg-sky-500 text-slate-950 hover:bg-sky-400`}
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => store.handleKeyDown({ key: 'Enter' })}
+        onClick={() => onKey({ key: 'Enter' })}
       >
         Enter
       </button>
     </div>
   )
-})
+}

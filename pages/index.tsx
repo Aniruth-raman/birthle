@@ -1,20 +1,33 @@
-import { observer, useLocalObservable } from 'mobx-react-lite'
 import Head from 'next/head'
-import { useEffect } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import ColorBox from '../components/ColorBox'
 import Guess from '../components/Guess'
 import Qwerty from '../components/Qwerty'
 import { createPuzzleStore } from '../stores/PuzzleStore'
 
-export default observer(function Home() {
-  const store = useLocalObservable(createPuzzleStore)
+export default function Home() {
+  const [store] = useState(createPuzzleStore)
+  const [, rerender] = useReducer((n: number) => n + 1, 0)
+
+  // The store is a plain mutable object, so every key press re-renders.
+  const onKey = (e: {
+    key: string
+    code?: string
+    repeat?: boolean
+    target?: EventTarget | null
+  }) => {
+    store.handleKeyDown(e)
+    rerender()
+  }
 
   useEffect(() => {
     store.init()
-    window.addEventListener('keydown', store.handleKeyDown)
+    rerender()
+    const listener = (e: KeyboardEvent) => onKey(e)
+    window.addEventListener('keydown', listener)
 
     return () => {
-      window.removeEventListener('keydown', store.handleKeyDown)
+      window.removeEventListener('keydown', listener)
     }
   }, [store])
 
@@ -37,7 +50,7 @@ export default observer(function Home() {
 
       <main className="relative z-10 flex w-full max-w-sm flex-col items-center">
         <header className="mb-3 text-center">
-          <h1 className="bg-gradient-to-r from-sky-400 via-emerald-400 to-lime-300 bg-clip-text text-5xl font-black uppercase tracking-tight text-transparent sm:text-6xl">
+          <h1 className="bg-linear-to-r from-sky-400 via-emerald-400 to-lime-300 bg-clip-text text-5xl font-black uppercase tracking-tight text-transparent sm:text-6xl">
             birthle
           </h1>
           <p className="mt-1 text-sm text-slate-400">
@@ -85,15 +98,18 @@ export default observer(function Home() {
           <button
             type="button"
             className="mt-2 w-full rounded-xl bg-emerald-500 px-4 py-2.5 font-bold text-slate-950 transition hover:bg-emerald-400 active:scale-[0.99]"
-            onClick={store.init}
+            onClick={() => {
+              store.init()
+              rerender()
+            }}
           >
             Play again
           </button>
         )}
 
-        <Qwerty store={store} />
+        <Qwerty store={store} onKey={onKey} />
         <ColorBox />
       </main>
     </div>
   )
-})
+}

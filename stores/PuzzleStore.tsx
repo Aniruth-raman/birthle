@@ -33,7 +33,7 @@ export function createPuzzleStore() {
     },
     init() {
       this.date = dates[Math.floor(Math.random() * dates.length)]
-      this.guesses.replace(new Array(MAX_GUESSES).fill(''))
+      this.guesses = new Array(MAX_GUESSES).fill('')
       this.currentGuess = 0
       this.message = ''
     },
